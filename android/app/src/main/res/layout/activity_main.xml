@@ -1,0 +1,317 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="@color/bg_dark"
+    android:padding="0dp">
+
+    <!-- App header -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:background="@color/purple_dark"
+        android:padding="12dp"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="MyAI"
+            android:textColor="@color/text_white"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/status_text"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="2"
+            android:text="@string/status_initializing"
+            android:textColor="@color/purple_light"
+            android:textSize="11sp"
+            android:gravity="end"
+            android:maxLines="2" />
+    </LinearLayout>
+
+    <!-- Privacy banner -->
+    <LinearLayout
+        android:id="@+id/privacy_banner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/privacy_green_bg"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="8dp">
+
+        <TextView
+            android:id="@+id/privacy_tx_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="monospace"
+            android:textColor="@color/privacy_green"
+            android:textSize="11sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/privacy_confirmed"
+            android:fontFamily="monospace"
+            android:textColor="@color/privacy_green"
+            android:textSize="10sp"
+            android:alpha="0.7" />
+    </LinearLayout>
+
+    <!-- Tier badges row -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/badge_t0"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="@string/label_t0"
+            android:gravity="center"
+            android:padding="6dp"
+            android:textSize="10sp"
+            android:textColor="@color/text_dim"
+            android:textStyle="bold"
+            android:background="@drawable/tier_badge_inactive"
+            android:fontFamily="monospace" />
+
+        <TextView
+            android:id="@+id/badge_t1"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="@string/label_t1"
+            android:gravity="center"
+            android:padding="6dp"
+            android:textSize="10sp"
+            android:textColor="@color/text_dim"
+            android:textStyle="bold"
+            android:background="@drawable/tier_badge_inactive"
+            android:fontFamily="monospace" />
+
+        <TextView
+            android:id="@+id/badge_t2"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginEnd="4dp"
+            android:text="@string/label_t2"
+            android:gravity="center"
+            android:padding="6dp"
+            android:textSize="10sp"
+            android:textColor="@color/text_dim"
+            android:textStyle="bold"
+            android:background="@drawable/tier_badge_inactive"
+            android:fontFamily="monospace" />
+
+        <TextView
+            android:id="@+id/badge_t3"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/label_t3"
+            android:gravity="center"
+            android:padding="6dp"
+            android:textSize="10sp"
+            android:textColor="@color/text_dim"
+            android:textStyle="bold"
+            android:background="@drawable/tier_badge_inactive"
+            android:fontFamily="monospace" />
+    </LinearLayout>
+
+    <!-- Chat scroll area -->
+    <ScrollView
+        android:id="@+id/chat_scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingHorizontal="12dp"
+        android:paddingTop="8dp"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/chat_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingBottom="8dp" />
+    </ScrollView>
+
+    <!-- Image preview (hidden until photo selected) -->
+    <ImageView
+        android:id="@+id/image_preview"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:scaleType="centerCrop"
+        android:visibility="gone"
+        android:contentDescription="Selected image for photo Q&amp;A" />
+
+    <!-- Learn toast -->
+    <TextView
+        android:id="@+id/learn_toast"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/cache_learned"
+        android:textColor="@color/tier1"
+        android:textSize="12sp"
+        android:gravity="center"
+        android:padding="6dp"
+        android:visibility="gone"
+        android:background="@color/bg_card" />
+
+    <!-- Input area -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:background="@color/bg_card"
+        android:padding="10dp">
+
+        <!-- Quick prompt chips -->
+        <HorizontalScrollView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:gravity="center_vertical">
+
+                <Button
+                    android:id="@+id/chip_calendar"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="📅 Calendar"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_dim"
+                    android:paddingHorizontal="10dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+
+                <Button
+                    android:id="@+id/chip_coffee"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="🧮 Tip calc"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_dim"
+                    android:paddingHorizontal="10dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+
+                <Button
+                    android:id="@+id/chip_email"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="⏱️ Timer"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_dim"
+                    android:paddingHorizontal="10dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+
+                <Button
+                    android:id="@+id/chip_health"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:layout_marginEnd="6dp"
+                    android:text="🏃 Health"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_dim"
+                    android:paddingHorizontal="10dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+
+                <Button
+                    android:id="@+id/chip_privacy"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="30dp"
+                    android:text="🔒 Privacy stats"
+                    android:textSize="11sp"
+                    android:textColor="@color/text_dim"
+                    android:paddingHorizontal="10dp"
+                    android:minWidth="0dp"
+                    android:minHeight="0dp" />
+            </LinearLayout>
+        </HorizontalScrollView>
+
+        <!-- Prompt input row -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+
+            <Button
+                android:id="@+id/select_image_button"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginEnd="6dp"
+                android:text="@string/btn_select_image"
+                android:textSize="12sp"
+                android:minWidth="0dp" />
+
+            <EditText
+                android:id="@+id/prompt_input"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:background="@drawable/input_background"
+                android:hint="@string/hint_ask"
+                android:textColor="@color/text_primary"
+                android:textColorHint="@color/text_dim"
+                android:textSize="13sp"
+                android:paddingHorizontal="12dp"
+                android:maxLines="3"
+                android:inputType="textMultiLine|textCapSentences"
+                android:imeOptions="actionSend" />
+
+            <Button
+                android:id="@+id/generate_button"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="6dp"
+                android:text="@string/btn_generate"
+                android:textColor="@color/text_white"
+                android:backgroundTint="@color/purple_primary"
+                android:enabled="false" />
+        </LinearLayout>
+
+        <!-- Learn button (shown after a response) -->
+        <Button
+            android:id="@+id/learn_button"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/btn_learn"
+            android:textColor="@color/tier1"
+            android:backgroundTint="@color/bg_input"
+            android:visibility="gone" />
+    </LinearLayout>
+
+</LinearLayout>

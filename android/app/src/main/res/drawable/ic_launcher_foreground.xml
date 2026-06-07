@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- "AI" wordmark centered within the adaptive-icon safe zone -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,68 L46,42 L52,42 L58,68 L53,68 L51.8,62 L46.2,62 L45,68 Z M47,57 L51,57 L49,48 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62,42 L67,42 L67,68 L62,68 Z" />
+</vector>

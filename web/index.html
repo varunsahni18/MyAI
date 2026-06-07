@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MyAI — On-Device AI Simulator | Sparq 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --p:#7c3aed;--pd:#3b0764;--pl:#c4b5fd;
+  --bg:#07080f;--card:#111827;--border:#1f2937;
+  --em:#10b981;--red:#ef4444;--amber:#f59e0b;--yellow:#eab308;
+  --fg:#e5e7eb;--dim:#9ca3af;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--fg);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;}
+.mono{font-family:'JetBrains Mono',monospace;}
+
+/* Phone bezel */
+.phone-frame{
+  width:390px;height:820px;
+  background:#0a0f1a;
+  border-radius:44px;
+  border:12px solid #1a1a2e;
+  box-shadow:0 0 0 2px #2a2a4e,0 30px 80px rgba(0,0,0,0.7),inset 0 0 0 1px rgba(255,255,255,0.05);
+  position:relative;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+
+/* Notch */
+.notch{
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  width:120px;height:28px;
+  background:#1a1a2e;border-radius:0 0 18px 18px;
+  z-index:10;
+}
+
+/* Status bar */
+.status-bar{
+  height:44px;padding:0 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:12px;font-weight:600;color:var(--fg);
+  padding-top:6px;flex-shrink:0;
+}
+.status-bar .time{font-size:14px;font-weight:700;}
+.status-bar .icons{display:flex;gap:5px;align-items:center;font-size:11px;}
+
+/* App header */
+.app-header{
+  background:var(--pd);padding:10px 16px;
+  display:flex;justify-content:space-between;align-items:center;
+  flex-shrink:0;
+}
+.app-title{font-size:17px;font-weight:800;color:#fff;}
+.app-subtitle{font-size:10px;color:var(--pl);font-family:'JetBrains Mono',monospace;}
+.airplane-toggle{
+  background:rgba(239,68,68,0.15);border:1px solid rgba(239,68,68,0.4);
+  color:#fca5a5;font-size:11px;font-weight:700;padding:4px 9px;border-radius:20px;
+  cursor:pointer;font-family:'JetBrains Mono',monospace;
+  transition:all 0.2s;
+}
+.airplane-toggle.off{background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.4);color:#6ee7b7;}
+.airplane-toggle:hover{opacity:0.8;}
+
+/* Privacy banner */
+.privacy-banner{
+  background:#0a1f18;padding:6px 16px;
+  border-bottom:1px solid rgba(16,185,129,0.2);
+  flex-shrink:0;
+}
+.privacy-row{display:flex;justify-content:space-between;align-items:center;}
+.privacy-key{font-size:10px;color:var(--dim);font-family:'JetBrains Mono',monospace;}
+.privacy-val{font-size:10px;font-weight:700;font-family:'JetBrains Mono',monospace;}
+.privacy-val.ok{color:var(--em);}
+.privacy-val.leak{color:var(--red);}
+
+/* Tier badges */
+.tier-row{
+  display:flex;gap:4px;padding:8px 12px;
+  flex-shrink:0;background:rgba(0,0,0,0.3);
+}
+.tier-badge{
+  flex:1;padding:5px 4px;border-radius:6px;
+  text-align:center;font-size:9px;font-weight:700;
+  font-family:'JetBrains Mono',monospace;line-height:1.4;
+  border:1px solid #374151;color:#4b5563;
+  transition:all 0.25s;
+}
+.tier-badge.active-t0{background:rgba(239,68,68,0.18);color:#fca5a5;border-color:rgba(239,68,68,0.5);}
+.tier-badge.active-t1{background:rgba(16,185,129,0.18);color:#6ee7b7;border-color:rgba(16,185,129,0.5);}
+.tier-badge.active-t2{background:rgba(245,158,11,0.18);color:#fcd34d;border-color:rgba(245,158,11,0.5);}
+.tier-badge.active-t3{background:rgba(234,179,8,0.18);color:#fde68a;border-color:rgba(234,179,8,0.5);}
+
+/* Chat */
+.chat-area{flex:1;overflow-y:auto;padding:10px 14px;display:flex;flex-direction:column;gap:10px;}
+.chat-area::-webkit-scrollbar{width:3px;}
+.chat-area::-webkit-scrollbar-thumb{background:#2d3748;border-radius:2px;}
+
+.msg{display:flex;flex-direction:column;}
+.msg.user{align-items:flex-end;}
+.msg.ai{align-items:flex-start;}
+.bubble{
+  max-width:78%;padding:9px 13px;border-radius:16px;
+  font-size:12.5px;line-height:1.55;white-space:pre-wrap;
+}
+.bubble.user{
+  background:rgba(239,68,68,0.14);border:1px solid rgba(239,68,68,0.28);
+  color:#fca5a5;border-bottom-right-radius:4px;
+}
+.bubble.ai{
+  background:rgba(30,41,59,0.95);border:1px solid rgba(55,65,81,0.5);
+  color:#e5e7eb;border-bottom-left-radius:4px;
+}
+.tier-label{
+  font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;
+  padding:2px 7px;border-radius:4px;margin-bottom:4px;
+  display:inline-block;
+}
+.tl0{background:rgba(239,68,68,0.18);color:#fca5a5;}
+.tl1{background:rgba(16,185,129,0.18);color:#6ee7b7;}
+.tl2{background:rgba(245,158,11,0.18);color:#fcd34d;}
+.tl3{background:rgba(234,179,8,0.18);color:#fde68a;}
+
+/* Typing animation */
+@keyframes blink{0%,100%{opacity:0.3}50%{opacity:1}}
+.typing-dot{display:inline-block;animation:blink 1s ease-in-out infinite;margin:0 1px;}
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+
+/* Learn button */
+.learn-btn{
+  background:rgba(16,185,129,0.08);border:1px solid rgba(16,185,129,0.3);
+  color:#6ee7b7;font-size:11px;padding:5px 12px;border-radius:8px;
+  cursor:pointer;align-self:flex-start;margin-top:-4px;
+  font-family:'JetBrains Mono',monospace;display:none;
+}
+.learn-btn:hover{background:rgba(16,185,129,0.15);}
+.learn-toast{
+  font-size:10px;color:var(--em);font-family:'JetBrains Mono',monospace;
+  padding:3px 8px;background:rgba(16,185,129,0.08);border-radius:4px;
+  display:none;align-self:flex-start;
+}
+
+/* Input area */
+.input-area{
+  flex-shrink:0;background:rgba(17,24,39,0.95);
+  border-top:1px solid var(--border);padding:8px 12px 12px;
+}
+.quick-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:7px;scrollbar-width:none;}
+.quick-chips::-webkit-scrollbar{display:none;}
+.chip{
+  flex-shrink:0;background:rgba(55,65,81,0.5);border:1px solid var(--border);
+  color:var(--dim);font-size:10px;padding:4px 10px;border-radius:999px;
+  cursor:pointer;white-space:nowrap;transition:all 0.15s;
+}
+.chip:hover{border-color:rgba(124,58,237,0.5);color:var(--pl);}
+.input-row{display:flex;gap:8px;align-items:flex-end;}
+.chat-input{
+  flex:1;background:rgba(31,41,55,0.8);border:1px solid #374151;
+  border-radius:20px;padding:9px 16px;font-size:12.5px;
+  color:var(--fg);font-family:'Inter',sans-serif;resize:none;
+  min-height:38px;max-height:80px;
+}
+.chat-input:focus{outline:none;border-color:rgba(124,58,237,0.5);}
+.send-btn{
+  background:linear-gradient(135deg,var(--p),#5b21b6);
+  color:#fff;border:none;width:38px;height:38px;border-radius:50%;
+  cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:opacity 0.15s;
+}
+.send-btn:hover{opacity:0.85;}
+
+/* Demo button */
+.demo-btn{
+  background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.4);
+  color:var(--pl);font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;
+  cursor:pointer;width:100%;margin-top:6px;
+  font-family:'JetBrains Mono',monospace;letter-spacing:0.5px;
+}
+.demo-btn:hover{background:rgba(124,58,237,0.25);}
+
+/* Right panel (laptop view) */
+.desktop-layout{display:flex;gap:24px;align-items:flex-start;max-width:900px;width:100%;}
+.info-panel{flex:1;min-width:240px;max-width:300px;}
+.info-card{
+  background:var(--card);border:1px solid var(--border);border-radius:12px;
+  padding:16px;margin-bottom:14px;
+}
+.info-card h3{font-size:11px;font-weight:700;color:var(--p);text-transform:uppercase;
+  letter-spacing:1.5px;margin-bottom:10px;font-family:'JetBrains Mono',monospace;}
+.stat-row{display:flex;justify-content:space-between;padding:4px 0;
+  font-size:12px;border-bottom:1px solid rgba(55,65,81,0.3);}
+.stat-row:last-child{border:none;}
+.stat-key{color:var(--dim);}
+.stat-val{color:var(--fg);font-family:'JetBrains Mono',monospace;font-size:11px;}
+.stat-val.green{color:var(--em);}
+.stat-val.purple{color:var(--pl);}
+.arch-svg{width:100%;margin-top:6px;}
+
+@media(max-width:720px){.desktop-layout{flex-direction:column;align-items:center;}.info-panel{display:none;}}
+</style>
+</head>
+<body>
+
+<div class="desktop-layout">
+
+  <!-- Phone frame -->
+  <div class="phone-frame" id="phone">
+    <div class="notch"></div>
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span class="time" id="clock">09:41</span>
+      <div class="icons">
+        <span id="wifi-icon" style="color:#ef4444;font-size:12px;">✕WiFi</span>
+        <span id="signal-icon" style="color:#ef4444;font-size:12px;">✕5G</span>
+        <span style="color:#10b981;font-size:12px;">NPU●</span>
+        <span style="color:var(--dim);">🔋87%</span>
+      </div>
+    </div>
+
+    <!-- App header -->
+    <div class="app-header">
+      <div>
+        <div class="app-title">MyAI</div>
+        <div class="app-subtitle">Privacy-First · On-Device</div>
+      </div>
+      <button class="airplane-toggle active" id="airplane-btn" onclick="toggleAirplane()">✈ AIRPLANE ON</button>
+    </div>
+
+    <!-- Privacy banner -->
+    <div class="privacy-banner" id="privacy-banner">
+      <div class="privacy-row">
+        <span class="privacy-key">INTERNET perm</span>
+        <span class="privacy-val ok" id="perm-val">❌ NOT DECLARED</span>
+      </div>
+      <div class="privacy-row" style="margin-top:2px;">
+        <span class="privacy-key">Network Tx</span>
+        <span class="privacy-val ok" id="tx-val">0 B</span>
+        <span class="privacy-key">Rx</span>
+        <span class="privacy-val ok" id="rx-val">0 B</span>
+      </div>
+    </div>
+
+    <!-- Tier badges -->
+    <div class="tier-row">
+      <div class="tier-badge" id="badge-t0">T0<br>Keyword<br>&lt;1ms</div>
+      <div class="tier-badge" id="badge-t1">T1<br>MLP<br>&lt;10ms</div>
+      <div class="tier-badge" id="badge-t2">T2<br>Classify<br>~100ms</div>
+      <div class="tier-badge" id="badge-t3">T3<br>Reply<br>~600ms</div>
+    </div>
+
+    <!-- Chat area -->
+    <div class="chat-area" id="chat-area">
+      <div class="msg ai">
+        <div class="tier-label tl0">T0 KEYWORD · 0ms</div>
+        <div class="bubble ai">Hi! I'm <strong>MyAI</strong> — running entirely on your Snapdragon device.
+
+No internet connection. No cloud. All responses generated on-device.
+
+Try asking about your calendar, coffee order, health, or privacy status.</div>
+      </div>
+    </div>
+
+    <!-- Input area -->
+    <div class="input-area">
+      <div class="quick-chips">
+        <div class="chip" onclick="sendQuick('What are my upcoming appointments?')">📅 Calendar</div>
+        <div class="chip" onclick="sendQuick('What is my usual coffee order?')">☕ Coffee</div>
+        <div class="chip" onclick="sendQuick('Help me draft a professional email')">✉️ Email draft</div>
+        <div class="chip" onclick="sendQuick('Show me my privacy status')">🔒 Privacy</div>
+        <div class="chip" onclick="sendQuick('Tell me about the dream cycle')">🌙 Dream Cycle</div>
+        <div class="chip" onclick="sendQuick('How many steps did I walk today?')">🏃 Health</div>
+      </div>
+      <div class="input-row">
+        <textarea id="chat-input" class="chat-input" placeholder="Ask anything — runs entirely on-device" rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMessage();}"></textarea>
+        <button class="send-btn" onclick="sendMessage()">▶</button>
+      </div>
+      <button class="demo-btn" onclick="runDemoScript()">▶ Run 5-step demo script</button>
+    </div>
+  </div>
+
+  <!-- Info panel (laptop sidebar) -->
+  <div class="info-panel">
+
+    <div class="info-card">
+      <h3>Privacy Dashboard</h3>
+      <div class="stat-row"><span class="stat-key">Network state</span><span class="stat-val green" id="panel-network">AIRPLANE MODE</span></div>
+      <div class="stat-row"><span class="stat-key">INTERNET perm</span><span class="stat-val green">NOT DECLARED</span></div>
+      <div class="stat-row"><span class="stat-key">Sockets opened</span><span class="stat-val green">0</span></div>
+      <div class="stat-row"><span class="stat-key">DNS queries</span><span class="stat-val green">0</span></div>
+      <div class="stat-row"><span class="stat-key">Bytes sent</span><span class="stat-val green" id="panel-tx">0 B</span></div>
+      <div class="stat-row"><span class="stat-key">Last cloud call</span><span class="stat-val green">never</span></div>
+      <div class="stat-row"><span class="stat-key">Manifest SHA-256</span><span class="stat-val purple">a3b7…c91f</span></div>
+    </div>
+
+    <div class="info-card">
+      <h3>Inference Stats</h3>
+      <div class="stat-row"><span class="stat-key">Total queries</span><span class="stat-val" id="stat-total">0</span></div>
+      <div class="stat-row"><span class="stat-key">T0 hits</span><span class="stat-val" id="stat-t0">0</span></div>
+      <div class="stat-row"><span class="stat-key">T1 hits (learned)</span><span class="stat-val green" id="stat-t1">0</span></div>
+      <div class="stat-row"><span class="stat-key">T2/T3 hits</span><span class="stat-val" id="stat-t2t3">0</span></div>
+      <div class="stat-row"><span class="stat-key">Avg latency</span><span class="stat-val" id="stat-avg">—</span></div>
+      <div class="stat-row"><span class="stat-key">Learned entries</span><span class="stat-val green" id="stat-learned">0</span></div>
+    </div>
+
+    <div class="info-card">
+      <h3>4-Tier Architecture</h3>
+      <svg class="arch-svg" viewBox="0 0 240 160" xmlns="http://www.w3.org/2000/svg">
+        <defs><marker id="a" markerWidth="5" markerHeight="5" refX="4" refY="2.5" orient="auto"><path d="M0,0 L0,5 L5,2.5 z" fill="#7c3aed"/></marker></defs>
+        <text x="8" y="16" font-size="9" fill="#9ca3af" font-family="monospace">User Query</text>
+        <path d="M64,12 L80,12" stroke="#7c3aed" stroke-width="1.2" marker-end="url(#a)"/>
+        <!-- T0 -->
+        <rect x="82" y="4" width="64" height="16" rx="4" fill="#3f1d1d" stroke="#ef4444" stroke-width="1"/>
+        <text x="114" y="15" text-anchor="middle" font-size="8" fill="#fca5a5" font-family="monospace">T0 Keyword &lt;1ms</text>
+        <path d="M114,20 L114,32" stroke="#ef4444" stroke-width="1" marker-end="url(#a)"/>
+        <!-- T1 -->
+        <rect x="82" y="34" width="64" height="16" rx="4" fill="#103319" stroke="#10b981" stroke-width="1"/>
+        <text x="114" y="45" text-anchor="middle" font-size="8" fill="#6ee7b7" font-family="monospace">T1 MLP &lt;10ms</text>
+        <path d="M114,50 L114,62" stroke="#10b981" stroke-width="1" marker-end="url(#a)"/>
+        <!-- T2 -->
+        <rect x="82" y="64" width="64" height="16" rx="4" fill="#3f2a14" stroke="#f59e0b" stroke-width="1"/>
+        <text x="114" y="75" text-anchor="middle" font-size="8" fill="#fcd34d" font-family="monospace">T2 Classify ~100ms</text>
+        <path d="M114,80 L114,92" stroke="#f59e0b" stroke-width="1" marker-end="url(#a)"/>
+        <!-- T3 -->
+        <rect x="82" y="94" width="64" height="16" rx="4" fill="#3f3a14" stroke="#eab308" stroke-width="1"/>
+        <text x="114" y="105" text-anchor="middle" font-size="8" fill="#fde68a" font-family="monospace">T3 Reply ~600ms</text>
+        <path d="M146,102 L170,102" stroke="#7c3aed" stroke-width="1" marker-end="url(#a)"/>
+        <!-- Genie -->
+        <rect x="172" y="58" width="60" height="52" rx="4" fill="#1a1430" stroke="#7c3aed" stroke-width="1.2"/>
+        <text x="202" y="72" text-anchor="middle" font-size="7.5" fill="#fff" font-family="monospace" font-weight="bold">Genie SDK</text>
+        <text x="202" y="83" text-anchor="middle" font-size="6.5" fill="#c4b5fd" font-family="monospace">libGenie.so</text>
+        <text x="202" y="93" text-anchor="middle" font-size="6.5" fill="#c4b5fd" font-family="monospace">Hexagon NPU</text>
+        <text x="202" y="103" text-anchor="middle" font-size="6.5" fill="#c4b5fd" font-family="monospace">HTP v81</text>
+        <!-- Dream -->
+        <rect x="8" y="130" width="224" height="24" rx="4" fill="#1f1a30" stroke="#7c3aed" stroke-width="1" stroke-dasharray="3,2"/>
+        <text x="120" y="140" text-anchor="middle" font-size="7.5" fill="#c4b5fd" font-family="monospace">Dream Cycle · WorkManager · charging+idle · MobileFineTuner (arXiv:2512.08211)</text>
+        <text x="120" y="150" text-anchor="middle" font-size="7" fill="#6b7280" font-family="monospace">rank-8 LoRA · ZeRO-3 sharding · ~4.9 min/step · 68 steps/night</text>
+      </svg>
+    </div>
+
+    <div class="info-card" style="border-color:rgba(16,185,129,0.3);">
+      <h3>Dream Cycle (last run)</h3>
+      <div class="stat-row"><span class="stat-key">Steps</span><span class="stat-val green">68</span></div>
+      <div class="stat-row"><span class="stat-key">Rate</span><span class="stat-val">~4.9 min/step</span></div>
+      <div class="stat-row"><span class="stat-key">Window</span><span class="stat-val">23:14 → 05:01</span></div>
+      <div class="stat-row"><span class="stat-key">Model</span><span class="stat-val">Qwen2.5-0.5B · rank-8</span></div>
+      <div class="stat-row"><span class="stat-key">Source</span><span class="stat-val purple">MobileFineTuner</span></div>
+      <div class="stat-row"><span class="stat-key">Status</span><span class="stat-val green">adapter ready</span></div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ─── State ──────────────────────────────────────────────────────────────────
+let airplaneMode = true;
+let learnCache = {};     // prompt → response
+let stats = {total:0, t0:0, t1:0, t23:0, latencies:[]};
+let lastPrompt = '', lastResponse = '';
+let learnMsgEl = null;
+let learnBtnEl = null;
+
+// ─── Canned responses (mirrors Android CannedResponses.kt) ──────────────────
+const KEYWORDS = {
+  'hello':'Hi! I\'m MyAI, running on-device. How can I help?',
+  'hi':'Hello! All responses are generated on your Snapdragon. No internet needed.',
+  'bye':'Goodbye! All your data stays safely on your device.',
+  'thanks':'You\'re welcome! 0 bytes were sent to process that.',
+  'thank you':'You\'re welcome! 0 bytes were sent to process that.',
+};
+
+const CANNED = {
+  'appointment':'Your next appointment is Thursday at 10:30 AM (cardiology follow-up at UCSF). All calendar data is stored locally — 0 bytes sent to any server.',
+  'calendar':'Today: no meetings. Thursday: Cardiology 10:30 AM. Next Tuesday: Dentist 2 PM. Your schedule data lives only on this device.',
+  'coffee':'Your saved preference: oat milk flat white, no sugar, extra hot. Favourite: Blue Bottle on Market St. Stored in on-device encrypted storage.',
+  'email':'Here\'s a draft (generated on-device):\n\nSubject: Quick update\n\nHi Dr. Chen,\n\nI wanted to flag this before our next sync. Happy to discuss async or at a convenient time.\n\nBest,\n[Your name]\n\n🔒 Generated locally.',
+  'boss':'Your boss notes: Dr. Sarah Chen. Prefers bullet points, works 8am–6pm PST. Stored locally.',
+  'steps':'On-device health: avg 8,247 steps last week. Goal: 10,000/day. Workout days: Mon/Wed/Fri. All Health Connect data stays local.',
+  'health':'On-device health summary: Steps avg 8,247/day (83% of goal). Sleep avg 7.2h. All Health Connect data stays local.',
+  'spending':'Last week: groceries $87, restaurants $43, coffee $22. Monthly budget: $400 (38% used). 0 bank credentials leave this device.',
+  'money':'Last 7 days: groceries $87, restaurants $43, coffee $22 = $152 total. Monthly budget: $400. All analysis runs on-device.',
+  'privacy':'Privacy status:\n• INTERNET permission: NOT DECLARED (kernel-enforced)\n• Network bytes sent: 0\n• Cloud API calls: 0\n• All data encrypted on-device\n• Dream Cycle trains locally overnight',
+  'private':'This app declares no android.permission.INTERNET. The Linux kernel never adds this app\'s UID to the inet group. Socket calls return EACCES — a hard OS guarantee, not a promise.',
+  'dream cycle':'Dream Cycle (last run):\n• 68 LoRA training steps · ~4.9 min/step\n• Start: 23:14 → End: 05:01\n• Model: Qwen2.5-0.5B · rank-8 LoRA\n• Based on MobileFineTuner (arXiv:2512.08211, MobiSys \'26)',
+  'lora':'MobileFineTuner (MobiSys \'26) — C++/NDK on-device backprop. Rank-8 LoRA on Qwen2.5-0.5B. ZeRO-3 parameter sharding, gradient accumulation, battery-aware scheduler.',
+  'snapdragon':'Snapdragon 8 Elite · Hexagon NPU · ~80 TOPS. T2 (Qwen2.5-1.5B INT4): ~100ms. T3 (Llama 3.2 3B INT4): ~600ms, 30 tok/s. Via the Genie SDK (HTP v81).',
+  'qualcomm':'Running on Snapdragon 8 Elite with the Hexagon NPU. The Genie SDK drives T2/T3 inference — same .bin file also runs on Cloud AI 100 without code changes.',
+  'reminder':'I\'ve noted that on-device. I\'ll surface it based on your context. No cloud sync needed.',
+  'how are you':'Running great, entirely on-device! All 4 inference tiers are active. No internet needed. How can I help?',
+  'what can you do':'I\'m your on-device personal AI:\n• Calendar & schedule queries (T1)\n• Email drafts & contact notes (T3)\n• Health & spending summaries (T1)\n• Photo Q&A via on-device VLM (T3)\n• Learn your preferences via Dream Cycle\n\nAll 4 tiers run on the Hexagon NPU. 0 bytes leave this phone.',
+};
+
+function routeQuery(prompt) {
+  const lower = prompt.toLowerCase().trim();
+  const words = new Set(lower.split(/\s+/));
+
+  // T0: keyword exact word match
+  for (const [kw, resp] of Object.entries(KEYWORDS)) {
+    if (kw.includes(' ') ? lower.includes(kw) : words.has(kw))
+      return {tier:0, response:resp, latency:Math.random()*0.8+0.2};
+  }
+
+  // T1: personal cache
+  const cached = learnCache[lower];
+  if (cached) return {tier:1, response:cached, latency:Math.random()*8+3};
+
+  // Simulated T2/T3 via canned responses
+  for (const [key, resp] of Object.entries(CANNED)) {
+    if (lower.includes(key))
+      return {tier:words.size<=5?2:3, response:resp, latency:words.size<=5?80+Math.random()*60:500+Math.random()*180};
+  }
+
+  const tier = words.size <= 5 ? 2 : 3;
+  const fallback = `I processed your request on-device using the Qwen 2.5 model running on the Snapdragon Hexagon NPU.\n\nYour question: "${prompt.slice(0,100)}"\n\nI'm still learning your preferences. Tap 👍 if this is helpful — I'll remember it for next time.\n\n🔒 This response was generated entirely on your device. 0 bytes sent.`;
+  return {tier, response:fallback, latency:tier===2?90+Math.random()*60:500+Math.random()*150};
+}
+
+// ─── Chat helpers ────────────────────────────────────────────────────────────
+function addUserBubble(text) {
+  const chat = document.getElementById('chat-area');
+  const div = document.createElement('div');
+  div.className='msg user';
+  div.innerHTML=`<div class="bubble user">${escHtml(text)}</div>`;
+  chat.appendChild(div);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function addAiBubble(tier) {
+  const chat = document.getElementById('chat-area');
+  const div = document.createElement('div');
+  div.className='msg ai';
+  const cls=['tl0','tl1','tl2','tl3'][tier];
+  const name=['T0 KEYWORD','T1 MLP','T2 CLASSIFY','T3 REPLY'][tier];
+  div.innerHTML=`<span class="tier-label ${cls}" id="tier-lbl-active">${name} · …</span><div class="bubble ai" id="ai-bubble-active"></div>`;
+  chat.appendChild(div);
+  chat.scrollTop=chat.scrollHeight;
+  return div;
+}
+
+function showTyping() {
+  const chat = document.getElementById('chat-area');
+  const div = document.createElement('div');
+  div.className='msg ai'; div.id='typing-indicator';
+  div.innerHTML='<div class="bubble ai"><span class="typing-dot">●</span><span class="typing-dot">●</span><span class="typing-dot">●</span></div>';
+  chat.appendChild(div);
+  chat.scrollTop=chat.scrollHeight;
+}
+
+function removeTyping() { document.getElementById('typing-indicator')?.remove(); }
+
+async function streamText(el, text, tier) {
+  const tokens = text.split('');
+  const delay = tier>=3 ? 12 : tier===2 ? 6 : 1;
+  for (let i=0; i<tokens.length; i++) {
+    el.textContent += tokens[i];
+    el.closest('.chat-area').scrollTop=el.closest('.chat-area').scrollHeight;
+    if (i % 3 === 0) await sleep(delay);
+  }
+}
+
+function sleep(ms) { return new Promise(r=>setTimeout(r,ms)); }
+function escHtml(t) { return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ─── Send message ─────────────────────────────────────────────────────────────
+async function sendMessage(overrideText) {
+  const input = document.getElementById('chat-input');
+  const text = overrideText || input.value.trim();
+  if (!text) return;
+  input.value='';
+
+  // Remove any previous learn controls
+  learnBtnEl?.remove(); learnMsgEl?.remove();
+
+  lastPrompt = text;
+  addUserBubble(text);
+
+  // Update stats
+  stats.total++;
+  document.getElementById('stat-total').textContent=stats.total;
+
+  // Simulate inference latency
+  showTyping();
+  const result = routeQuery(text);
+  await sleep(Math.max(200, result.latency));
+  removeTyping();
+
+  // Streaming output
+  const msgDiv = addAiBubble(result.tier);
+  const bubble = msgDiv.querySelector('#ai-bubble-active');
+  const lbl = msgDiv.querySelector('#tier-lbl-active');
+
+  await streamText(bubble, result.response, result.tier);
+  lastResponse = result.response;
+
+  // Update tier label with real latency
+  const tierNames=['T0 KEYWORD','T1 MLP','T2 CLASSIFY','T3 REPLY'];
+  const ms = Math.round(result.latency);
+  lbl.textContent=`${tierNames[result.tier]} · ${ms}ms`;
+  lbl.id=''; bubble.id='';
+
+  // Stats
+  stats.latencies.push(result.latency);
+  if (result.tier===0) stats.t0++;
+  else if (result.tier===1) stats.t1++;
+  else stats.t23++;
+  updateStats();
+  lightTier(result.tier);
+
+  // Show learn button for T2/T3
+  if (result.tier>=2) {
+    learnBtnEl = document.createElement('button');
+    learnBtnEl.className='learn-btn';
+    learnBtnEl.textContent='👍 Learn this answer';
+    learnBtnEl.style.display='inline-block';
+    learnBtnEl.onclick=()=>{
+      learnCache[lastPrompt.toLowerCase().trim()]=lastResponse;
+      learnBtnEl.textContent='✅ Learned! Next time → T1 instant reply.';
+      learnBtnEl.style.color='#10b981';
+      document.getElementById('stat-learned').textContent=Object.keys(learnCache).length;
+      setTimeout(()=>learnBtnEl?.remove(), 2500);
+    };
+    msgDiv.appendChild(learnBtnEl);
+  }
+
+  // Scroll down
+  const chat = document.getElementById('chat-area');
+  chat.scrollTop=chat.scrollHeight;
+
+  // Simulate fake leak if airplane off
+  if (!airplaneMode) {
+    const fakeTx = Math.floor(Math.random()*500+200);
+    document.getElementById('tx-val').textContent=fakeTx+' B';
+    document.getElementById('tx-val').className='privacy-val leak';
+    document.getElementById('panel-tx').textContent=fakeTx+' B';
+    document.getElementById('panel-tx').className='stat-val';
+    document.getElementById('panel-tx').style.color='#ef4444';
+  }
+}
+
+function sendQuick(text) { sendMessage(text); }
+
+// ─── Tier badge lighting ─────────────────────────────────────────────────────
+function lightTier(t) {
+  ['badge-t0','badge-t1','badge-t2','badge-t3'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    el.className='tier-badge';
+    if(i===t) el.classList.add(`active-t${i}`);
+  });
+}
+
+function updateStats() {
+  document.getElementById('stat-t0').textContent=stats.t0;
+  document.getElementById('stat-t1').textContent=stats.t1;
+  document.getElementById('stat-t2t3').textContent=stats.t23;
+  const avg=stats.latencies.reduce((a,b)=>a+b,0)/stats.latencies.length;
+  document.getElementById('stat-avg').textContent=Math.round(avg)+'ms';
+}
+
+// ─── Airplane mode toggle ────────────────────────────────────────────────────
+function toggleAirplane() {
+  airplaneMode=!airplaneMode;
+  const btn=document.getElementById('airplane-btn');
+  const wifiIcon=document.getElementById('wifi-icon');
+  const sigIcon=document.getElementById('signal-icon');
+  const netPanel=document.getElementById('panel-network');
+  const permVal=document.getElementById('perm-val');
+
+  if (airplaneMode) {
+    btn.textContent='✈ AIRPLANE ON';
+    btn.className='airplane-toggle active';
+    wifiIcon.textContent='✕WiFi'; wifiIcon.style.color='#ef4444';
+    sigIcon.textContent='✕5G'; sigIcon.style.color='#ef4444';
+    netPanel.textContent='AIRPLANE MODE'; netPanel.className='stat-val green';
+    permVal.textContent='❌ NOT DECLARED'; permVal.className='privacy-val ok';
+    document.getElementById('tx-val').textContent='0 B';
+    document.getElementById('tx-val').className='privacy-val ok';
+    document.getElementById('rx-val').textContent='0 B';
+    document.getElementById('panel-tx').textContent='0 B';
+    document.getElementById('panel-tx').style.color='#10b981';
+  } else {
+    btn.textContent='📡 NETWORK ON (DEMO)';
+    btn.className='airplane-toggle off';
+    wifiIcon.textContent='📡WiFi'; wifiIcon.style.color='#ef4444';
+    sigIcon.textContent='5G'; sigIcon.style.color='#10b981';
+    netPanel.textContent='CONNECTED (INSECURE)'; netPanel.className='stat-val';
+    netPanel.style.color='#ef4444';
+    permVal.textContent='⚠️ Would leak data'; permVal.className='privacy-val leak';
+    // Show a "what-if" leak message
+    const chat=document.getElementById('chat-area');
+    const div=document.createElement('div');
+    div.className='msg ai';
+    div.innerHTML='<div class="bubble ai" style="border-color:rgba(239,68,68,0.4);background:rgba(239,68,68,0.08);color:#fca5a5;">⚠️ DEMO: Network is now ON. This shows what a typical AI assistant would do — all your queries would be sent to a remote server. MyAI\'s strict build (<span style="font-family:monospace;">com.sparq.myai</span>) prevents this by OS mandate.</div>';
+    chat.appendChild(div);
+    chat.scrollTop=chat.scrollHeight;
+  }
+}
+
+// ─── Demo script ─────────────────────────────────────────────────────────────
+const DEMO_STEPS = [
+  'What are my upcoming appointments?',
+  'What is my usual coffee order?',
+  'What is my usual coffee order?',  // same question twice to show T1 learning
+  'Help me draft a professional email declining a meeting',
+  'Show me my privacy status',
+];
+
+async function runDemoScript() {
+  // First learn the coffee response for the second ask
+  const firstResult = routeQuery('What is my usual coffee order?');
+  learnCache['what is my usual coffee order?'] = firstResult.response;
+  document.getElementById('stat-learned').textContent=Object.keys(learnCache).length;
+
+  for (let i=0; i<DEMO_STEPS.length; i++) {
+    await sleep(i===0?500:1200);
+    await sendMessage(DEMO_STEPS[i]);
+  }
+}
+
+// ─── Clock ───────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now=new Date();
+  const h=now.getHours().toString().padStart(2,'0');
+  const m=now.getMinutes().toString().padStart(2,'0');
+  document.getElementById('clock').textContent=h+':'+m;
+}
+updateClock();
+setInterval(updateClock, 10000);
+</script>
+</body>
+</html>

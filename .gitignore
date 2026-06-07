@@ -1,0 +1,41 @@
+# Build artifacts
+android/app/build/
+android/build/
+android/.gradle/
+.gradle/
+
+# IDE
+.idea/
+android/.idea/
+*.iml
+local.properties
+
+# Models and large binaries
+models/
+*.bin
+*.onnx
+*.so
+*.zip
+
+# Qualcomm SDK (prebuilt, proprietary)
+android/genie-sdk/
+
+# Symlinks to shared directories
+ai-hub-apps/
+ai-hub-models/
+sparq-hackathon-2026/
+
+# Documents
+pdfs/
+docs/
+*.pdf
+*.pptx
+
+# Python
+__pycache__/
+*.pyc
+.venv*/
+.env
+
+# Gradle wrapper jar (optional, can regenerate)
+# android/gradle/wrapper/gradle-wrapper.jar

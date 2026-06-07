@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyAI — Privacy-First On-Device AI Assistant Demo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap');
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #070B14; color: #E5E7EB; margin: 0; height: 100vh; display: flex; flex-direction: column; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .card { background: rgba(17,24,39,0.9); border: 1px solid rgba(55,65,81,0.5); border-radius: 16px; }
+    .bubble { border-radius: 18px; padding: 10px 14px; max-width: 80%; line-height: 1.5; }
+    .bubble-user { background: rgba(239,68,68,0.18); border: 1px solid rgba(239,68,68,0.3); color: #FCA5A5; align-self: flex-end; border-bottom-right-radius: 4px; }
+    .bubble-ai { background: rgba(30,41,59,0.95); border: 1px solid rgba(55,65,81,0.5); color: #E5E7EB; align-self: flex-start; border-bottom-left-radius: 4px; }
+    .chat-input:focus { outline: none; border-color: rgba(239,68,68,0.5); }
+    @keyframes typing { 0%,100%{opacity:0.3} 50%{opacity:1} }
+    .typing-dot { display: inline-block; animation: typing 1s ease-in-out infinite; margin: 0 1px; }
+    .typing-dot:nth-child(2){animation-delay:0.2s} .typing-dot:nth-child(3){animation-delay:0.4s}
+    .tier-pill { padding: 2px 8px; border-radius: 6px; font-size: 10px; font-weight: 700; font-family: monospace; display: inline-block; }
+    .t0 { background: rgba(239,68,68,0.2); color: #FCA5A5; border: 1px solid rgba(239,68,68,0.3); }
+    .t1 { background: rgba(249,115,22,0.2); color: #FDBA74; border: 1px solid rgba(249,115,22,0.3); }
+    .t2 { background: rgba(245,158,11,0.2); color: #FDE68A; border: 1px solid rgba(245,158,11,0.3); }
+    .t3 { background: rgba(234,179,8,0.2); color: #FEF08A; border: 1px solid rgba(234,179,8,0.3); }
+  </style>
+</head>
+<body>
+  <div class="flex h-screen overflow-hidden">
+    <!-- Sidebar -->
+    <div class="w-72 flex-shrink-0 flex flex-col p-4 border-r border-gray-800/50" style="background:rgba(10,14,25,0.95)">
+      <div class="flex items-center gap-2 mb-6">
+        <div class="w-8 h-8 rounded-xl bg-red-600/30 border border-red-600/50 flex items-center justify-center text-sm">🔒</div>
+        <div>
+          <div class="text-white font-bold text-sm">MyAI</div>
+          <div class="text-gray-600 text-xs">Privacy-First Assistant</div>
+        </div>
+      </div>
+
+      <!-- Privacy indicator -->
+      <div class="p-3 rounded-xl border border-emerald-800/30 bg-emerald-950/20 mb-4">
+        <div class="flex items-center gap-2 mb-2">
+          <div class="w-2 h-2 rounded-full bg-emerald-400"></div>
+          <span class="text-emerald-300 text-xs font-bold">FULLY PRIVATE</span>
+        </div>
+        <div class="text-xs text-gray-500 space-y-0.5">
+          <div>📡 Network: <span class="text-emerald-400 font-bold">DISABLED</span></div>
+          <div>☁️ Cloud calls: <span class="text-emerald-400 font-bold">0</span></div>
+          <div>📤 Data sent: <span class="text-emerald-400 font-bold">0 bytes</span></div>
+        </div>
+      </div>
+
+      <!-- Tier system -->
+      <div class="text-xs text-gray-600 font-bold uppercase tracking-wider mb-2">Inference Tiers</div>
+      <div class="space-y-2 mb-4" id="tier-display">
+        <div class="p-2 rounded-lg text-xs" id="tier0-box" style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2)">
+          <div class="flex items-center justify-between"><span class="text-red-300 font-semibold">T0 — Keyword</span><span class="text-gray-600 mono">&lt;1ms</span></div>
+          <div class="text-gray-600 text-xs mt-0.5" id="t0-hits">0 hits</div>
+        </div>
+        <div class="p-2 rounded-lg text-xs" id="tier1-box" style="background:rgba(249,115,22,0.08);border:1px solid rgba(249,115,22,0.2)">
+          <div class="flex items-center justify-between"><span class="text-orange-300 font-semibold">T1 — MLP Adapter</span><span class="text-gray-600 mono">&lt;10ms</span></div>
+          <div class="text-gray-600 text-xs mt-0.5" id="t1-hits">0 hits</div>
+        </div>
+        <div class="p-2 rounded-lg text-xs" id="tier2-box" style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2)">
+          <div class="flex items-center justify-between"><span class="text-amber-300 font-semibold">T2 — LLM Classify</span><span class="text-gray-600 mono">~100ms</span></div>
+          <div class="text-gray-600 text-xs mt-0.5" id="t2-hits">0 hits</div>
+        </div>
+        <div class="p-2 rounded-lg text-xs" id="tier3-box" style="background:rgba(234,179,8,0.08);border:1px solid rgba(234,179,8,0.2)">
+          <div class="flex items-center justify-between"><span class="text-yellow-300 font-semibold">T3 — LLM Reply</span><span class="text-gray-600 mono">~200ms</span></div>
+          <div class="text-gray-600 text-xs mt-0.5" id="t3-hits">0 hits</div>
+        </div>
+      </div>
+
+      <!-- Personal memory -->
+      <div class="text-xs text-gray-600 font-bold uppercase tracking-wider mb-2">Personal Memory</div>
+      <div class="space-y-1 text-xs text-gray-500 flex-1 overflow-y-auto" id="memory-list">
+        <div class="p-2 rounded-lg bg-gray-900/40 border border-gray-700/30">📋 No memories yet. Chat to build up your personal profile.</div>
+      </div>
+
+      <!-- Stats -->
+      <div class="mt-4 pt-4 border-t border-gray-800/50 text-xs text-gray-600 space-y-1">
+        <div class="flex justify-between"><span>Total queries</span><span class="mono" id="total-q">0</span></div>
+        <div class="flex justify-between"><span>Avg response time</span><span class="mono" id="avg-time">—</span></div>
+      </div>
+    </div>
+
+    <!-- Chat area -->
+    <div class="flex-1 flex flex-col overflow-hidden">
+      <!-- Top bar -->
+      <div class="flex items-center justify-between px-6 py-3 border-b border-gray-800/50" style="background:rgba(10,14,25,0.8)">
+        <div class="text-sm text-white font-semibold">On-Device Assistant — Snapdragon Simulation</div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-red-500 font-mono">WiFi: OFF</span>
+          <span class="text-xs text-red-500 font-mono">5G: OFF</span>
+          <span class="text-xs text-emerald-400 font-mono">NPU: ON</span>
+        </div>
+      </div>
+
+      <!-- Messages -->
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-6 space-y-3 flex flex-col">
+        <div class="text-center text-gray-600 text-sm py-8">
+          <div class="text-2xl mb-2">🔒</div>
+          <div class="font-semibold text-gray-500">MyAI is running on-device.</div>
+          <div class="text-xs mt-1">No internet connection. All processing stays on your Snapdragon device.</div>
+          <div class="text-xs mt-3 text-gray-700">Try: "remind me about my doctor appointment", "what's my usual coffee order", "draft an email to my boss"</div>
+        </div>
+      </div>
+
+      <!-- Input -->
+      <div class="px-6 py-4 border-t border-gray-800/50" style="background:rgba(10,14,25,0.8)">
+        <div class="flex gap-3">
+          <input id="chat-input" type="text" placeholder="Ask anything... (processed entirely on-device)" class="chat-input flex-1 bg-gray-900/60 border border-gray-700/50 rounded-2xl px-5 py-3 text-sm text-white placeholder-gray-600 focus:border-red-700">
+          <button onclick="sendMessage()" class="px-5 py-3 rounded-2xl font-bold text-white text-sm flex-shrink-0" style="background:linear-gradient(135deg,#EF4444,#DC2626)">Send</button>
+        </div>
+        <div class="flex gap-3 mt-2 flex-wrap">
+          <button onclick="sendQuick('What are my upcoming appointments?')" class="text-xs px-3 py-1 rounded-full border border-gray-700 text-gray-400 hover:border-red-800 hover:text-red-400">📅 Appointments</button>
+          <button onclick="sendQuick('What is my usual coffee order?')" class="text-xs px-3 py-1 rounded-full border border-gray-700 text-gray-400 hover:border-red-800 hover:text-red-400">☕ Coffee</button>
+          <button onclick="sendQuick('Help me write a professional email declining a meeting')" class="text-xs px-3 py-1 rounded-full border border-gray-700 text-gray-400 hover:border-red-800 hover:text-red-400">📝 Draft email</button>
+          <button onclick="sendQuick('How many steps did I walk today?')" class="text-xs px-3 py-1 rounded-full border border-gray-700 text-gray-400 hover:border-red-800 hover:text-red-400">🏃 Health</button>
+          <button onclick="sendQuick('What did I spend on food last week?')" class="text-xs px-3 py-1 rounded-full border border-gray-700 text-gray-400 hover:border-red-800 hover:text-red-400">💰 Spending</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Tier counts
+    let t0=0,t1=0,t2=0,t3=0,totalQ=0;
+    let responseTimes = [];
+
+    // Personal memory store (in-browser, not cloud)
+    const memory = {
+      appointments: 'Cardiology follow-up: Thursday 10:30 AM at UCSF. Dentist: next Tuesday 2 PM.',
+      coffee: 'Oat milk flat white, no sugar, extra hot. Favorite: Blue Bottle on Market St.',
+      boss: 'Boss: Dr. Sarah Chen. Communication style: direct, prefers bullet points. Works 8am-6pm PST.',
+      fitness: 'Goal: 10,000 steps/day. Average last week: 8,247 steps. Workout days: Mon/Wed/Fri.',
+      spending: 'Monthly food budget: $400. Last week: groceries $87, restaurants $43, coffee $22.',
+    };
+    const memoryLog = [];
+
+    // Keyword rules (Tier 0 — instant)
+    const keywords = {
+      'time': () => `It's ${new Date().toLocaleTimeString()}. All time data stays on your device.`,
+      'date': () => `Today is ${new Date().toLocaleDateString('en-US', {weekday:'long',month:'long',day:'numeric'})}. Stored locally.`,
+      'hello': () => 'Hello! I\'m MyAI, your on-device assistant. No internet needed.',
+      'hi': () => 'Hi! Running fully on-device. How can I help?',
+    };
+
+    // MLP-style classifier (Tier 1 — fast pattern matching)
+    function classifyIntent(text) {
+      const t = text.toLowerCase();
+      if (t.includes('appointment') || t.includes('schedule') || t.includes('calendar')) return {cat:'appointments', tier:1};
+      if (t.includes('coffee') || t.includes('order') || t.includes('drink')) return {cat:'coffee', tier:1};
+      if (t.includes('boss') || t.includes('email') || t.includes('meeting') || t.includes('work')) return {cat:'boss', tier:2};
+      if (t.includes('step') || t.includes('walk') || t.includes('fitness') || t.includes('exercise')) return {cat:'fitness', tier:1};
+      if (t.includes('spend') || t.includes('money') || t.includes('budget') || t.includes('cost')) return {cat:'spending', tier:1};
+      return {cat:'general', tier:3};
+    }
+
+    // Tier-based response generation
+    function generateResponse(text) {
+      const lower = text.toLowerCase();
+
+      // Tier 0: keyword
+      for (const [kw, fn] of Object.entries(keywords)) {
+        if (lower.split(/\s+/).includes(kw)) {
+          t0++;
+          return {response: fn(), tier: 0, latency: Math.round(Math.random()*0.8+0.2)};
+        }
+      }
+
+      // Tier 1: classifier
+      const intent = classifyIntent(text);
+      if (intent.tier <= 2 && memory[intent.cat]) {
+        const latency = intent.tier === 1 ? Math.round(8+Math.random()*5) : Math.round(80+Math.random()*40);
+        if (intent.tier === 1) t1++; else t2++;
+        const resp = buildContextualResponse(intent.cat, text);
+        if (resp) return {response: resp, tier: intent.tier, latency};
+      }
+
+      // Tier 3: full generation (simulated LLM)
+      t3++;
+      return {response: generateLLMResponse(text), tier: 3, latency: Math.round(180+Math.random()*60)};
+    }
+
+    function buildContextualResponse(cat, text) {
+      const m = memory[cat];
+      if (!m) return null;
+      const t = text.toLowerCase();
+      switch(cat) {
+        case 'appointments': return `Based on your calendar (stored on-device): ${m}\n\n🔒 Your schedule data never leaves this device.`;
+        case 'coffee': return `Your saved preference: ${m}\n\n🔒 Your personal preferences are stored in encrypted local storage.`;
+        case 'fitness': return `Your health data (on-device): ${m}\n\n🔒 Health data is your most private data — it stays here.`;
+        case 'spending': return `Your spending data (local analytics only): ${m}\n\n🔒 No bank credentials or transaction data are sent to any server.`;
+        case 'boss':
+          if (t.includes('email') || t.includes('draft')) {
+            return `Here's a draft based on what I know about ${m.split('.')[0]}:\n\n---\nSubject: Quick note re: upcoming meeting\n\nHi Dr. Chen,\n\nI wanted to reach out directly — I need to respectfully decline the Thursday meeting due to a prior commitment. I'm happy to share my input async or find another time.\n\nBest,\n[Your name]\n---\n\n🔒 This draft was generated locally using your saved contact notes.`;
+          }
+          return `Your notes about your boss: ${m}\n\n🔒 All contact information stays on-device.`;
+        default: return null;
+      }
+    }
+
+    function generateLLMResponse(text) {
+      // Simulate on-device LLM response
+      const responses = {
+        'remind': 'I\'ve noted that reminder on-device. I\'ll surface it at the right time based on your context. No cloud sync needed.',
+        'default': `I processed your request using the on-device Qwen 2.5-1.5B model (Q4 quantized via QNN). This response was generated entirely on your Snapdragon device.\n\nYour question: "${text.substring(0,100)}"\n\nTo give you a more personalized answer, I can learn from our conversations and build up a local profile. All learning happens on-device during my "dream cycle" (when your device charges at night).`
+      };
+      const key = Object.keys(responses).find(k => text.toLowerCase().includes(k));
+      return responses[key] || responses['default'];
+    }
+
+    async function sendMessage(textOverride) {
+      const input = document.getElementById('chat-input');
+      const text = textOverride || input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      totalQ++;
+      document.getElementById('total-q').textContent = totalQ;
+      addMessage(text, true);
+
+      // Show typing indicator
+      const typingId = 'typing-' + Date.now();
+      addTypingIndicator(typingId);
+
+      // Simulate inference delay
+      const start = Date.now();
+      const result = generateResponse(text);
+      await new Promise(r => setTimeout(r, Math.max(300, result.latency)));
+      const elapsed = Date.now() - start;
+      responseTimes.push(elapsed);
+      document.getElementById('avg-time').textContent = Math.round(responseTimes.reduce((a,b)=>a+b,0)/responseTimes.length) + 'ms';
+
+      // Remove typing indicator
+      document.getElementById(typingId)?.remove();
+
+      // Add response
+      addMessage(result.response, false, result.tier);
+
+      // Update tier counts
+      updateTierDisplay();
+
+      // Add to memory log
+      if (result.tier <= 1) {
+        const intent = classifyIntent(text);
+        if (intent.cat !== 'general') addMemory(intent.cat, text);
+      }
+    }
+
+    function sendQuick(text) { sendMessage(text); }
+
+    function addMessage(text, isUser, tier) {
+      const msgs = document.getElementById('chat-messages');
+      const wrapper = document.createElement('div');
+      wrapper.className = 'flex ' + (isUser ? 'justify-end' : 'justify-start');
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble ' + (isUser ? 'bubble-user' : 'bubble-ai');
+      bubble.style.fontSize = '13px';
+      if (!isUser && tier !== undefined) {
+        const tierLabel = document.createElement('div');
+        tierLabel.className = 'mb-2';
+        tierLabel.innerHTML = `<span class="tier-pill t${tier}">T${tier} — ${['Keyword','MLP','LLM Classify','LLM Reply'][tier]}</span>`;
+        bubble.appendChild(tierLabel);
+      }
+      const textEl = document.createElement('div');
+      textEl.style.whiteSpace = 'pre-wrap';
+      textEl.textContent = text;
+      bubble.appendChild(textEl);
+      wrapper.appendChild(bubble);
+      msgs.appendChild(wrapper);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function addTypingIndicator(id) {
+      const msgs = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.id = id;
+      div.className = 'flex justify-start';
+      div.innerHTML = `<div class="bubble bubble-ai text-sm"><span class="typing-dot">●</span><span class="typing-dot">●</span><span class="typing-dot">●</span></div>`;
+      msgs.appendChild(div);
+      msgs.scrollTop = msgs.scrollHeight;
+    }
+
+    function updateTierDisplay() {
+      document.getElementById('t0-hits').textContent = t0 + ' hits';
+      document.getElementById('t1-hits').textContent = t1 + ' hits';
+      document.getElementById('t2-hits').textContent = t2 + ' hits';
+      document.getElementById('t3-hits').textContent = t3 + ' hits';
+    }
+
+    function addMemory(cat, text) {
+      if (memoryLog.includes(cat)) return;
+      memoryLog.push(cat);
+      const list = document.getElementById('memory-list');
+      if (list.textContent.includes('No memories')) list.innerHTML = '';
+      const icons = {appointments:'📅',coffee:'☕',boss:'💼',fitness:'🏃',spending:'💰'};
+      const div = document.createElement('div');
+      div.className = 'p-2 rounded-lg text-xs text-gray-400';
+      div.style.cssText = 'background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.15)';
+      div.textContent = (icons[cat]||'📝') + ' Learned: ' + cat + ' context (stored locally)';
+      list.appendChild(div);
+    }
+
+    // Enter to send
+    document.getElementById('chat-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendMessage(); });
+  </script>
+</body>
+</html>
