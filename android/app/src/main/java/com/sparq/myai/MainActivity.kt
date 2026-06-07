@@ -34,6 +34,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 class MainActivity : AppCompatActivity() {
 
     // region UI references
+    private lateinit var rootLayout: android.widget.LinearLayout
     private lateinit var statusText: TextView
     private lateinit var privacyTxText: TextView
     private lateinit var badgeT0: TextView
@@ -97,6 +98,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        rootLayout = findViewById(R.id.root_layout)
 
         bindViews()
         setupQuickChips()
@@ -351,7 +353,7 @@ class MainActivity : AppCompatActivity() {
         val tv = TextView(this).apply {
             layoutParams = params
             this.text = text
-            setTextColor(Color.parseColor("#FCA5A5"))
+            setTextColor(Color.WHITE)
             textSize = 13f
             setBackgroundResource(R.drawable.bubble_user)
             setPadding(dpToPx(12), dpToPx(8), dpToPx(12), dpToPx(8))

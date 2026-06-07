@@ -2,6 +2,22 @@
 
 A fully on-device AI assistant for Android that runs Qwen2.5-1.5B / Llama-3.2-3B INT4 on the Snapdragon 8 Elite Hexagon NPU with **zero internet permission**. Features a 4-tier inference router, on-device tool layer, and kernel-enforced privacy -- your data never leaves the device.
 
+## Demo
+
+<p align="center">
+  <img src="image.png" alt="MyAI — Privacy-first on-device AI assistant running on Snapdragon 8 Elite" width="360"/>
+</p>
+
+<p align="center">
+  <a href="screen-20260607-182502.mp4">
+    <img src="https://img.shields.io/badge/▶_Watch_Demo-screen--20260607-2ea44f?style=for-the-badge" alt="Watch demo video"/>
+  </a>
+</p>
+
+> **Demo video:** [`screen-20260607-182502.mp4`](screen-20260607-182502.mp4) — live run on a Snapdragon 8 Elite device showing tier routing, on-device tool calls, and the privacy dashboard.
+
+---
+
 ## Architecture
 
 MyAI uses a **4-tier inference router** to deliver sub-second responses for common queries while reserving the full LLM for open-ended generation:

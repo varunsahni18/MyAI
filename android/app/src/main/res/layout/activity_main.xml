@@ -1,19 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="@color/bg_dark"
-    android:padding="0dp">
+    android:padding="0dp"
+    android:fitsSystemWindows="false">
 
     <!-- App header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:background="@color/purple_dark"
-        android:padding="12dp"
-        android:gravity="center_vertical">
+        android:background="@color/header_bg"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="14dp"
+        android:gravity="center_vertical"
+        android:elevation="4dp">
 
         <TextView
             android:layout_width="0dp"
@@ -36,32 +40,46 @@
             android:maxLines="2" />
     </LinearLayout>
 
-    <!-- Privacy banner -->
+    <!-- Privacy banner — dark navy with a left accent border -->
     <LinearLayout
         android:id="@+id/privacy_banner"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:background="@color/privacy_green_bg"
-        android:paddingHorizontal="12dp"
-        android:paddingVertical="8dp">
+        android:orientation="horizontal"
+        android:background="@color/banner_bg"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="8dp"
+        android:gravity="center_vertical">
 
-        <TextView
-            android:id="@+id/privacy_tx_text"
+        <!-- Left accent stripe -->
+        <View
+            android:layout_width="3dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="10dp"
+            android:background="@color/banner_accent"
+            android:minHeight="30dp" />
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="monospace"
-            android:textColor="@color/privacy_green"
-            android:textSize="11sp" />
+            android:orientation="vertical">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/privacy_confirmed"
-            android:fontFamily="monospace"
-            android:textColor="@color/privacy_green"
-            android:textSize="10sp"
-            android:alpha="0.7" />
+            <TextView
+                android:id="@+id/privacy_tx_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fontFamily="monospace"
+                android:textColor="@color/banner_text"
+                android:textSize="11sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/privacy_confirmed"
+                android:fontFamily="monospace"
+                android:textColor="@color/banner_subtext"
+                android:textSize="10sp" />
+        </LinearLayout>
     </LinearLayout>
 
     <!-- Tier badges row -->
@@ -174,11 +192,16 @@
 
     <!-- Input area -->
     <LinearLayout
+        android:id="@+id/input_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:background="@color/bg_card"
-        android:padding="10dp">
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="10dp"
+        android:paddingBottom="8dp"
+        android:elevation="8dp">
 
         <!-- Quick prompt chips -->
         <HorizontalScrollView
@@ -197,12 +220,12 @@
                     android:id="@+id/chip_calendar"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="30dp"
+                    android:layout_height="32dp"
                     android:layout_marginEnd="6dp"
-                    android:text="📅 Calendar"
+                    android:text="📅 CALENDAR"
                     android:textSize="11sp"
-                    android:textColor="@color/text_dim"
-                    android:paddingHorizontal="10dp"
+                    android:textColor="@color/purple_light"
+                    android:paddingHorizontal="12dp"
                     android:minWidth="0dp"
                     android:minHeight="0dp" />
 
@@ -210,12 +233,12 @@
                     android:id="@+id/chip_coffee"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="30dp"
+                    android:layout_height="32dp"
                     android:layout_marginEnd="6dp"
-                    android:text="🧮 Tip calc"
+                    android:text="🧮 TIP CALC"
                     android:textSize="11sp"
-                    android:textColor="@color/text_dim"
-                    android:paddingHorizontal="10dp"
+                    android:textColor="@color/purple_light"
+                    android:paddingHorizontal="12dp"
                     android:minWidth="0dp"
                     android:minHeight="0dp" />
 
@@ -223,12 +246,12 @@
                     android:id="@+id/chip_email"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="30dp"
+                    android:layout_height="32dp"
                     android:layout_marginEnd="6dp"
-                    android:text="⏱️ Timer"
+                    android:text="⏱️ TIMER"
                     android:textSize="11sp"
-                    android:textColor="@color/text_dim"
-                    android:paddingHorizontal="10dp"
+                    android:textColor="@color/purple_light"
+                    android:paddingHorizontal="12dp"
                     android:minWidth="0dp"
                     android:minHeight="0dp" />
 
@@ -236,12 +259,12 @@
                     android:id="@+id/chip_health"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="30dp"
+                    android:layout_height="32dp"
                     android:layout_marginEnd="6dp"
-                    android:text="🏃 Health"
+                    android:text="🏃 HEALTH"
                     android:textSize="11sp"
-                    android:textColor="@color/text_dim"
-                    android:paddingHorizontal="10dp"
+                    android:textColor="@color/purple_light"
+                    android:paddingHorizontal="12dp"
                     android:minWidth="0dp"
                     android:minHeight="0dp" />
 
@@ -249,11 +272,11 @@
                     android:id="@+id/chip_privacy"
                     style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="30dp"
-                    android:text="🔒 Privacy stats"
+                    android:layout_height="32dp"
+                    android:text="🔒 PRIVACY STATS"
                     android:textSize="11sp"
-                    android:textColor="@color/text_dim"
-                    android:paddingHorizontal="10dp"
+                    android:textColor="@color/purple_light"
+                    android:paddingHorizontal="12dp"
                     android:minWidth="0dp"
                     android:minHeight="0dp" />
             </LinearLayout>
@@ -270,23 +293,24 @@
                 android:id="@+id/select_image_button"
                 style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginEnd="6dp"
+                android:layout_height="52dp"
+                android:layout_marginEnd="8dp"
                 android:text="@string/btn_select_image"
                 android:textSize="12sp"
+                android:textColor="@color/purple_light"
                 android:minWidth="0dp" />
 
             <EditText
                 android:id="@+id/prompt_input"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="52dp"
                 android:layout_weight="1"
                 android:background="@drawable/input_background"
                 android:hint="@string/hint_ask"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_dim"
-                android:textSize="13sp"
-                android:paddingHorizontal="12dp"
+                android:textSize="14sp"
+                android:paddingHorizontal="14dp"
                 android:maxLines="3"
                 android:inputType="textMultiLine|textCapSentences"
                 android:imeOptions="actionSend" />
@@ -294,20 +318,24 @@
             <Button
                 android:id="@+id/generate_button"
                 android:layout_width="wrap_content"
-                android:layout_height="48dp"
-                android:layout_marginStart="6dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="8dp"
                 android:text="@string/btn_generate"
                 android:textColor="@color/text_white"
-                android:backgroundTint="@color/purple_primary"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                android:paddingHorizontal="20dp"
+                android:backgroundTint="@color/send_btn"
+                android:stateListAnimator="@null"
                 android:enabled="false" />
         </LinearLayout>
 
-        <!-- Learn button (shown after a response) -->
+        <!-- Learn button (shown after a T2/T3 response) -->
         <Button
             android:id="@+id/learn_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:text="@string/btn_learn"
             android:textColor="@color/tier1"
             android:backgroundTint="@color/bg_input"
